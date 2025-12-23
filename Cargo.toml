@@ -1,0 +1,74 @@
+[package]
+name = "microstream-engine"
+version = "0.1.0"
+edition = "2021"
+authors = ["MicroStream Team"]
+description = "A zero-copy, no-GC, Flash-native embedded stream processing engine for RTOS"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["embedded", "rtos", "stream-processing", "no-std", "flash"]
+categories = ["embedded", "no-std", "data-structures"]
+
+[lib]
+name = "microstream"
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["alloc"]
+std = ["alloc"]
+alloc = []
+# Enable async support with embassy executor
+async = ["dep:embassy-executor", "dep:embassy-time"]
+# Enable FlatBuffers zero-copy serialization
+flatbuffers = ["dep:flatbuffers"]
+# Enable LittleFS support
+littlefs = []
+# Enable defmt logging for embedded debugging
+defmt-logging = ["dep:defmt"]
+
+[dependencies]
+# Core embedded traits
+embedded-io = "0.6"
+embedded-storage = "0.3"
+
+# Hash function for Join operations (no_std compatible)
+fnv = { version = "1.0", default-features = false }
+
+# CRC for data integrity
+crc = { version = "3.0", default-features = false }
+
+# Bit manipulation for compact storage
+bitflags = "2.4"
+
+# Optional: Async runtime for embassy
+embassy-executor = { version = "0.5", optional = true, default-features = false }
+embassy-time = { version = "0.3", optional = true, default-features = false }
+
+# Optional: FlatBuffers for zero-copy serialization
+flatbuffers = { version = "24.3", optional = true, default-features = false }
+
+# Optional: defmt for embedded logging
+defmt = { version = "0.3", optional = true }
+
+# Heapless collections for no_std
+heapless = "0.8"
+
+# Static assertions
+static_assertions = "1.1"
+
+[dev-dependencies]
+# For testing on host
+tempfile = "3.10"
+
+[profile.release]
+opt-level = "z"     # Optimize for size
+lto = true          # Link-time optimization
+codegen-units = 1   # Better optimization
+panic = "abort"     # Smaller binary, no unwinding
+strip = true        # Strip symbols
+
+[profile.dev]
+opt-level = 1       # Some optimization even in debug
+
+[package.metadata.docs.rs]
+all-features = true
